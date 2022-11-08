@@ -19,17 +19,19 @@ Arvore: as árvores são um obstáculo fixo que não se move e apenas são poss�
 
 Rios contíguos têm direções opostas.
 
-Troncos no maximo 5 uni de comprimento
+Troncos no maximo 5 uni de comprimento.
 
-Carros no maximo 3 uni de comprimento
+Carros no maximo 3 uni de comprimento.
 
-Em qualquer linha existe, no minimo, um “obstaculo” *Nenhum.* Ou seja, uma linha não pode ser composta exclusivamente por obstáculos, precisando de haver pelo menos um espaço livre
+Em qualquer linha existe, no minimo, um “obstaculo” *Nenhum.* Ou seja, uma linha não pode ser composta exclusivamente por obstáculos, precisando de haver pelo menos um espaço livre.
 
-O comprimento da lista de obstaculos de cada linha corresponde exatamente à largura do mapa
+O comprimento da lista de obstaculos de cada linha corresponde exatamente à largura do mapa.
+
+Contiguamente, não devem existir mais do que 4 rios, nem 5 estradas ou relvas.
 -}
 mapaValido :: Mapa -> Bool
 mapaValido (Mapa largura []) = True
-mapaValido (Mapa largura ((terreno,obst):resto)) = auxObst terreno obst && auxRios terreno (fst(head resto)) && auxTronco terreno obst 0 && auxCarro terreno obst 0 && auxNenhum obst && auxComp largura obst && mapaValido (Mapa largura resto)
+mapaValido (Mapa largura ((terreno,obst):resto)) = auxObst terreno obst && auxRios terreno (fst(head resto)) && auxTronco terreno obst 0 && auxCarro terreno obst 0 && auxNenhum obst && auxComp largura obst && mapaValido (Mapa largura resto) && auxCont (Mapa largura ((terreno,obst):resto)) 0
 
 {- |
 auxObst: verificar se os troncos, carros e arvores movimentam-se nos seus respetivos sitios.
@@ -80,3 +82,16 @@ auxComp: verifica se a lista de obstaculos de cada linha corresponde à largura 
 -}
 auxComp :: Largura -> [Obstaculo] -> Bool
 auxComp x y = x == length y
+
+{- |
+auxCont: verifica se não existem mais do que 4 rios, nem 5 estradas ou relvas.
+-}
+auxCont :: Mapa -> Int -> Bool
+auxCont (Mapa largura [_]) a = True
+auxCont (Mapa largura ((Rio x,_):(Rio y,l):resto)) a | a == 3 = False
+                                                     | otherwise = auxCont (Mapa largura ((Rio y,l):resto)) (a+1)
+auxCont (Mapa largura ((Estrada x,_):(Estrada y,l):resto)) a | a >= 4 = False
+                                                             | otherwise = auxCont (Mapa largura ((Estrada y,l):resto)) (a+1)
+auxCont (Mapa largura ((Relva,_):(Relva,l):resto)) a | a >= 4 = False
+                                                     | otherwise = auxCont (Mapa largura ((Relva,l):resto)) (a+1)
+auxCont (Mapa largura (_:(terreno,l):resto)) a = auxCont (Mapa largura ((terreno,l):resto)) 0
