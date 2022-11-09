@@ -28,3 +28,13 @@ proximosObstaculosValidos l (Rio v,obst) = rioProx l obst
     rioProx :: Int -> [Obstaculo] -> [Obstaculo]
     rioProx l x | l == length x = []
                 | otherwise = if (auxNenhum x || (l - length x >= 2)) && auxTronco (Rio 0) x 1 then [Nenhum,Tronco] else [Nenhum]
+proximosObstaculosValidos l (Estrada v,obst) = estradaProx l obst
+   where
+    estradaProx :: Int -> [Obstaculo] -> [Obstaculo]
+    estradaProx l x | l == length x = []
+                    | otherwise = if (auxNenhum x || (l - length x >= 2)) && auxCarro (Estrada 0) x 1 then [Nenhum,Carro] else [Nenhum]
+proximosObstaculosValidos l (Relva,obst) = relvaProx l obst
+   where
+    relvaProx :: Int -> [Obstaculo] -> [Obstaculo]
+    relvaProx l x | l == length x = []
+                  | otherwise = if auxNenhum x || (l - length x >= 2) then [Nenhum,Arvore] else [Nenhum]
