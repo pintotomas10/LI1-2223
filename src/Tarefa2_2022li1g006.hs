@@ -10,11 +10,21 @@ module Tarefa2_2022li1g006 where
 
 import LI12223
 
+import Tarefa1_2022li1g006
+
 estendeMapa :: Mapa -> Int -> Mapa
 estendeMapa = undefined
 
 proximosTerrenosValidos :: Mapa -> [Terreno]
-proximosTerrenosValidos = undefined
+proximosTerrenosValidos (Mapa _ []) = [Relva, Estrada 0, Rio 0]
+proximosTerrenosValidos (Mapa _ [(Rio _,_),(Rio _,_),(Rio _,_),(Rio _,_)]) = [Relva,Estrada 0]
+proximosTerrenosValidos (Mapa _ [(Estrada _,_),(Estrada _,_),(Estrada _,_),(Estrada _,_),(Estrada _,_)]) = [Relva,Rio 0]
+proximosTerrenosValidos (Mapa _ [(Relva,_),(Relva,_),(Relva,_),(Relva,_),(Relva,_)]) = [Estrada 0, Rio 0]
+proximosTerrenosValidos (Mapa a ((terreno,_):resto)) = proximosTerrenosValidos (Mapa a resto)
 
 proximosObstaculosValidos :: Int -> (Terreno, [Obstaculo]) -> [Obstaculo]
-proximosObstaculosValidos = undefined
+proximosObstaculosValidos l (Rio v,obst) = rioProx l obst
+   where
+    rioProx :: Int -> [Obstaculo] -> [Obstaculo]
+    rioProx l x | l == length x = []
+                | otherwise = if (auxNenhum x || (l - length x >= 2)) && auxTronco (Rio 0) x 1 then [Nenhum,Tronco] else [Nenhum]
