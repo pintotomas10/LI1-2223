@@ -59,6 +59,11 @@ auxTronco (Rio y) (x:xs) a | x == Tronco && a <= 5 = auxTronco (Rio y) xs (a+1)
                            | otherwise = auxTronco (Rio y) xs a
 auxTronco _ _ _ = True
 
+auxNadar :: [Obstaculo] -> Bool
+auxNadar [] = True
+auxNadar (x:xs) | x == Nenhum = auxNadar xs
+                | otherwise = False
+
 {- |
 auxCarro: verifica se cada carro têm no maximo 3 uni de comprimento.
 -}

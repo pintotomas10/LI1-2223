@@ -15,7 +15,7 @@ import Tarefa1_2022li1g006
 estendeMapa :: Mapa -> Int -> Mapa
 estendeMapa (Mapa l ((t,o):r)) a = Mapa l ((x,y):(t,o):r)
     where
-        x = randTerreno (proximosTerrenosValidos (Mapa l (reverse ((t,o):r)))) [] a
+        x = randVelocidade (randTerreno (proximosTerrenosValidos (Mapa l (reverse ((t,o):r)))) [] a) a
         y = proximosObstaculos l (randTerreno (proximosTerrenosValidos (Mapa l (reverse ((t,o):r)))) [] a) a []
 
 proximosTerrenosValidos :: Mapa -> [Terreno]
@@ -30,6 +30,7 @@ proximosObstaculosValidos l (Rio v,obst) = rioProx l obst
    where
     rioProx :: Largura -> [Obstaculo] -> [Obstaculo]
     rioProx l x | l == length x = []
+                | l - length x == 1 && auxNadar x = [Tronco]
                 | otherwise = if (auxNenhum x || (l - length x >= 2)) && auxTronco (Rio 0) x 1 then [Nenhum,Tronco] else [Nenhum]
 proximosObstaculosValidos l (Estrada v,obst) = estradaProx l obst
    where
