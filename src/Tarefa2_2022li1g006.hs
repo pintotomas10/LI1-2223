@@ -12,12 +12,18 @@ import LI12223
 
 import Tarefa1_2022li1g006
 
+{- | 
+estendeMapa: função que gera e cria linhas de mapa válidas pare serem adicionadas no topo de um dado mapa
+-}
 estendeMapa :: Mapa -> Int -> Mapa
 estendeMapa (Mapa l ((t,o):r)) a = Mapa l ((x,y):(t,o):r)
     where
         x = randVelocidade (randTerreno (proximosTerrenosValidos (Mapa l (reverse ((t,o):r)))) [] a) a
         y = proximosObstaculos l (randTerreno (proximosTerrenosValidos (Mapa l (reverse ((t,o):r)))) [] a) a []
-
+        
+{- | 
+proximosTerrenosValidos: indica quais são os proximos terrenos possiveis de acordo com os terrenos anteriores
+-}
 proximosTerrenosValidos :: Mapa -> [Terreno]
 proximosTerrenosValidos (Mapa _ []) = [Relva, Estrada 0, Rio 0]
 proximosTerrenosValidos (Mapa _ [(Rio _,_),(Rio _,_),(Rio _,_),(Rio _,_)]) = [Relva,Estrada 0]
@@ -25,6 +31,12 @@ proximosTerrenosValidos (Mapa _ [(Estrada _,_),(Estrada _,_),(Estrada _,_),(Estr
 proximosTerrenosValidos (Mapa _ [(Relva,_),(Relva,_),(Relva,_),(Relva,_),(Relva,_)]) = [Estrada 0, Rio 0]
 proximosTerrenosValidos (Mapa a ((terreno,_):resto)) = proximosTerrenosValidos (Mapa a resto)
 
+{- | 
+proximosObstaculosValidos: indica quais são os próximos obstáculos possiveis de acordo com os anteriores
+rioProx: função auxiliar que ajuda a indicar quais são os próximos obstáculos possiveis no Rio de acordo com os anteriores
+estradaProx: função auxiliar que ajuda a indicar quais são os próximos obstáculos possiveis na Estrada de acordo com os anteriores
+relvaProx: função auxiliar que ajuda a indicar quais são os próximos obstáculos possiveis na Relva de acordo com os anteriores
+-}
 proximosObstaculosValidos :: Largura -> (Terreno, [Obstaculo]) -> [Obstaculo]
 proximosObstaculosValidos l (Rio v,obst) = rioProx l obst
    where
@@ -43,6 +55,9 @@ proximosObstaculosValidos l (Relva,obst) = relvaProx l obst
     relvaProx l x | l == length x = []
                   | otherwise = if auxNenhum x || (l - length x >= 2) then [Nenhum,Arvore] else [Nenhum]
 
+{- | 
+randVelocidade: cria uma velocidade aleatória para cada terreno que vai ser adicionado numa nova linha no topo do mapa
+-}
 randVelocidade :: Terreno -> Int -> Terreno
 randVelocidade (Rio 0) n | n /= 0 = randVelocidade (Rio (mod n 4)) 0
                          | otherwise = Rio 1
@@ -52,6 +67,9 @@ randVelocidade (Estrada 0) n | n /= 0 = randVelocidade (Estrada (mod n 4)) 0
 randVelocidade (Estrada y) 0 = Estrada y
 randVelocidade Relva n = Relva
 
+{- | 
+randTerreno: cria um terreno aleatório para ser adicionado numa nova linha no topo do mapa
+-}
 randTerreno :: [Terreno] -> [Terreno] -> Int -> Terreno
 randTerreno (x:xs) [] 0 =  x
 randTerreno [] (x:xs) 0 =  x
@@ -60,6 +78,9 @@ randTerreno (x:xs) [] n = randTerreno xs [x] (n-1)
 randTerreno (x:xs) y n = randTerreno xs (y ++ [x]) (n-1) 
 randTerreno [] x n = randTerreno x [] n
 
+{- | 
+randObst: cria um obstaculo aleatório de acordo com a lista dada
+-}
 randObst :: [Obstaculo] -> [Obstaculo] -> Int -> Obstaculo
 randObst (x:xs) [] 0 = x
 randObst [] (x:xs) 0 = x
@@ -68,6 +89,9 @@ randObst (x:xs) [] n = randObst xs [x] (n-1)
 randObst (x:xs) y n = randObst xs (y ++ [x]) (n-1) 
 randObst [] x n = randObst x [] n
 
+{- | 
+proximosObstaculos: cria uma lista de obstáculos aleatórios para cada terreno que vai ser adicionado numa nova linha no topo do mapa
+-}
 proximosObstaculos :: Largura -> Terreno -> Int -> [Obstaculo] -> [Obstaculo]
 proximosObstaculos largura t n l | largura == length l = []
                                  | otherwise = x : proximosObstaculos largura t (mod (n+10) 7) (l++[x])
