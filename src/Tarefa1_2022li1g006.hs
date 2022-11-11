@@ -11,7 +11,7 @@ module Tarefa1_2022li1g006 where
 import LI12223
 
 {- |
-mapaValido: Funcao que verifica se o nosso mapa é falido para as seguntes condições:
+mapaValido: Funcao que verifica se o nosso mapa é valido para as seguntes condições:
 
 Tronco: os troncos deslizam apenas em 'Rio'
 Carro: os carros movimentam-se apenas em 'Estrada'
@@ -59,6 +59,9 @@ auxTronco (Rio y) (x:xs) a | x == Tronco && a <= 5 = auxTronco (Rio y) xs (a+1)
                            | otherwise = auxTronco (Rio y) xs a
 auxTronco _ _ _ = True
 
+{- |
+auxNadar: verifica se numa lista é só composta por "nenhum"
+-}
 auxNadar :: [Obstaculo] -> Bool
 auxNadar [] = True
 auxNadar (x:xs) | x == Nenhum = auxNadar xs
