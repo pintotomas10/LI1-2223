@@ -14,13 +14,20 @@ jogoTerminou :: Jogo -> Bool
 jogoTerminou jogo = auxForaMapa jogo || auxAgua jogo || auxDebaixoCarro jogo
 
 auxForaMapa :: Jogo -> Bool
-auxForaMapa (Jogador (a,b)) (Mapa l ((x,y:ys):r)) = undefined
+auxForaMapa (Jogo (Jogador (a,b)) (Mapa l lista)) = (a >= l || a < 0) || (b >= length lista || b < 0)
 
 auxAgua :: Jogo -> Bool
-auxAgua (Jogador (a,b)) (Mapa l ((x,y:ys):r)) = undefined
+auxAgua (Jogo (Jogador c) m) = converteCordenadas c m == Nenhum && aux c m
+  where
+    aux :: Coordenadas -> Mapa -> Bool
+    aux (x,y) (Mapa _ l) = auxTerreno (posicaoLista (y+1) l)
+      where
+        auxTerreno :: (Terreno,[Obstaculo]) -> Bool
+        auxTerreno (Rio _,_) = True
+        auxTerreno _ = False
 
 auxDebaixoCarro :: Jogo -> Bool
-auxDebaixoCarro (Jogador (a,b)) (Mapa l ((x,y:ys):r)) = undefined
+auxDebaixoCarro (Jogo (Jogador c) m) = converteCordenadas c m == Carro
 
 converteCordenadas :: Coordenadas -> Mapa -> Obstaculo
 converteCordenadas (a,b) (Mapa _ lista) = aux (posicaoLista (length lista - b) lista)
@@ -30,4 +37,4 @@ converteCordenadas (a,b) (Mapa _ lista) = aux (posicaoLista (length lista - b) l
 
 posicaoLista :: Int -> [a] -> a
 posicaoLista n (h:t) | n == 1 = h
-                | n>1 = posicaoLista (n-1) t
+                     | n>1 = posicaoLista (n-1) t
