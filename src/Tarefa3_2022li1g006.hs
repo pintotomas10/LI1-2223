@@ -14,7 +14,8 @@ import LI12223
 animaJogo: movimenta os obstáculos do terreno de acordo com a jogada dada
 -}
 animaJogo :: Jogo -> Jogada -> Jogo
-animaJogo = undefined
+--animaJogo (Jogador (a,b)) (Mapa l ((x,y:ys):r)) Parado = andarJogo x (y:ys) && movimentar (Jogador (a,b)) Parado && andarTroncos (Jogador (a,b)) x (y:ys) Parado && animaJogo (Jogador (a,b)) (Mapa l r) Parado
+--animaJogo (Jogador (a,b)) (Mapa l ((x,y:ys):r)) Move Direcao = andarJogo x (y:ys) && movimentar (Jogador (a,b)) Move Direcao && animaJogo (Jogador (a,b)) (Mapa l r) Move Direcao
 
 {- | 
 andarJogo: faz os obstaculos de cada terreno movimentarem-se na linha de acordo com a velocidade
