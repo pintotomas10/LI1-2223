@@ -43,7 +43,6 @@ mapaValido :: Mapa -> Bool
 mapaValido (Mapa largura []) = True
 mapaValido (Mapa largura ((terreno,obst):resto)) = auxObst terreno obst && auxRios terreno (fst(head resto)) && auxTronco terreno obst 0 && auxCarro terreno obst 0 && auxNenhum obst && auxComp largura obst && mapaValido (Mapa largura resto) && auxCont (Mapa largura ((terreno,obst):resto)) 0
 
-
 -- |auxObst: verificar se os troncos, carros e arvores movimentam-se nos seus respetivos sitios.
 auxObst :: Terreno -> [Obstaculo] -> Bool
 auxObst _ [] = True
@@ -51,12 +50,10 @@ auxObst (Rio a) (x:xs) = (x == Tronco || x == Nenhum) && auxObst (Rio a) xs
 auxObst (Estrada a) (x:xs) = (x == Carro || x == Nenhum) && auxObst (Estrada a) xs
 auxObst Relva (x:xs) = (x == Arvore || x == Nenhum) && auxObst Relva xs
 
-
 -- |auxRios: verifica se dois rios juntos têm direções opostas.
 auxRios :: Terreno -> Terreno -> Bool
 auxRios (Rio v) (Rio vs) = (v > 0 && vs < 0) || (v < 0 && vs > 0)
 auxRios _ _ = True
-
 
 -- |auxTronco: verifica se os troncos têm no maximo 5 uni de comprimento.
 auxTronco :: Terreno -> [Obstaculo] -> Int -> Bool
@@ -66,13 +63,11 @@ auxTronco (Rio y) (x:xs) a | x == Tronco && a <= 5 = auxTronco (Rio y) xs (a+1)
                            | otherwise = auxTronco (Rio y) xs a
 auxTronco _ _ _ = True
 
-
 -- |auxNadar: verifica se numa lista é só composta por "nenhum"
 auxNadar :: [Obstaculo] -> Bool
 auxNadar [] = True
 auxNadar (x:xs) | x == Nenhum = auxNadar xs
                 | otherwise = False
-
 
 -- |auxCarro: verifica se cada carro têm no maximo 3 uni de comprimento.
 auxCarro :: Terreno -> [Obstaculo] -> Int -> Bool
@@ -82,18 +77,15 @@ auxCarro (Estrada y) (x:xs) a | x == Carro && a <= 3 = auxCarro (Estrada y) xs (
                               | otherwise = auxCarro (Estrada y) xs a
 auxCarro _ _ _ = True
 
-
 -- |auxNenhum: Verificar se em cada linha existe pelo menos um “Nenhum”.
 auxNenhum :: [Obstaculo] -> Bool 
 auxNenhum [] = False
 auxNenhum (x:xs) | x == Nenhum = True
                  | otherwise = auxNenhum xs
 
-
 -- |auxComp: verifica se a lista de obstaculos de cada linha corresponde à largura do mapa .
 auxComp :: Largura -> [Obstaculo] -> Bool
 auxComp x y = x == length y
-
 
 -- |auxCont: verifica se não existem mais do que 4 rios, nem 5 estradas ou relvas.
 auxCont :: Mapa -> Int -> Bool
