@@ -20,7 +20,7 @@ auxAgua :: Jogo -> Bool
 auxAgua (Jogo (Jogador c) m) = converteCordenadas c m == Nenhum && aux c m
   where
     aux :: Coordenadas -> Mapa -> Bool
-    aux (x,y) (Mapa _ l) = auxTerreno (posicaoLista (y+1) l)
+    aux (x,y) (Mapa _ l) = auxTerreno (posicaoLista y l)
       where
         auxTerreno :: (Terreno,[Obstaculo]) -> Bool
         auxTerreno (Rio _,_) = True
@@ -30,11 +30,11 @@ auxDebaixoCarro :: Jogo -> Bool
 auxDebaixoCarro (Jogo (Jogador c) m) = converteCordenadas c m == Carro
 
 converteCordenadas :: Coordenadas -> Mapa -> Obstaculo
-converteCordenadas (a,b) (Mapa _ lista) = aux (posicaoLista (length lista - b) lista)
+converteCordenadas (a,b) (Mapa _ lista) = aux (posicaoLista (length lista - 1 - b) lista)
   where
     aux :: (Terreno,[Obstaculo]) -> Obstaculo
     aux (_,x) = posicaoLista a x
 
 posicaoLista :: Int -> [a] -> a
-posicaoLista n (h:t) | n == 1 = h
-                     | n>1 = posicaoLista (n-1) t
+posicaoLista n (h:t) | n == 0 = h
+                     | otherwise = posicaoLista (n-1) t
