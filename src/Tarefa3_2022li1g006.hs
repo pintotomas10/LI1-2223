@@ -39,6 +39,7 @@ Jogo (Jogador (1,1)) (Mapa 5 [(Relva,[Nenhum,Nenhum,Arvore,Nenhum,Nenhum]),(Relv
 
 -}
 animaJogo :: Jogo -> Jogada -> Jogo
+animaJogo (Jogo (Jogador c) (Mapa l lista)) Parado = Jogo (Jogador c) (Mapa l (andarJogoLista lista))
 animaJogo (Jogo (Jogador c) (Mapa l lista)) jogada = Jogo (movimentar (Jogador c) jogada (Mapa l lista)) (Mapa l (andarJogoLista lista))
 
 -- |andarJogoLista: função auxiliar que ajuda na recursão da função animaJogo.

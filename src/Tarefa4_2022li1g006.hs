@@ -51,9 +51,26 @@ auxAgua (Jogo (Jogador c) m) = converteCordenadas c m == Nenhum && aux c m
         auxTerreno (Rio _,_) = True
         auxTerreno _ = False
 
--- |auxDebaixoCarro: verifica se o jogador está debaixo de um carro.
+-- |auxDebaixoCarro: verifica se o jogador vai ser atropelado por um carro.
 auxDebaixoCarro :: Jogo -> Bool
-auxDebaixoCarro (Jogo (Jogador c) m) = converteCordenadas c m == Carro
+auxDebaixoCarro (Jogo (Jogador c) m) = converteCordenadas c m == Carro || aux c m
+  where
+    aux :: Coordenadas -> Mapa -> Bool
+    aux (x,y) (Mapa l lista) | serEstrada (reverse lista) y = serAtropelado x (posicaoLista y (reverse lista))
+                             | otherwise = False
+
+-- | serAtropelado: verifica se o jogador está prestes a ser atropelado
+serAtropelado :: Int -> (Terreno,[Obstaculo]) -> Bool
+serAtropelado x (Estrada 0,_) = False
+serAtropelado x (Estrada v,(h:t)) | posicaoLista x (h:t) == Carro = True
+                                  | otherwise = serAtropelado x (Estrada (v-1),andarLista 1 (h:t))
+
+-- | serEstrada: verifica se o jogador se encontra numa estrada.
+serEstrada :: [(Terreno,[Obstaculo])] -> Int -> Bool
+serEstrada ((Rio v,y):xs) 0 = False
+serEstrada ((Relva,y):xs) 0 = False
+serEstrada ((Estrada v,y):xs) 0 = True
+serEstrada (_:xs) y = serEstrada xs (y-1)
 
 -- |converteCordenadas: converte as coordenadas do jogador no obstaculo que está.
 converteCordenadas :: Coordenadas -> Mapa -> Obstaculo
@@ -66,3 +83,17 @@ converteCordenadas (a,b) (Mapa _ lista) = aux (posicaoLista (length lista - 1 - 
 posicaoLista :: Int -> [a] -> a
 posicaoLista n (h:t) | n == 0 = h
                      | otherwise = posicaoLista (n-1) t
+
+-- |andarLista: faz os obstaculos movimentarem-se na linha de acordo com a velocidade.
+andarLista :: Velocidade -> [Obstaculo] -> [Obstaculo]
+andarLista 0 l = []
+andarLista v l = andarListaAux (v-1) (init l) ++ [last l] ++ dropReverse v l
+ where
+  andarListaAux :: Velocidade -> [Obstaculo] -> [Obstaculo]
+  andarListaAux 0 l = []
+  andarListaAux v l = andarListaAux (v-1) (init l) ++ [last l]
+
+-- |dropReverse: remove os 'a' ultimos elementos de uma lista
+dropReverse :: Int -> [a] -> [a]
+dropReverse a l | a == 0 = l
+                | otherwise = dropReverse (a-1) (init l)
