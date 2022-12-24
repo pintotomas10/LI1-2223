@@ -48,7 +48,7 @@ data Mapa =
   deriving (Show, Read, Eq)
 
 -- | Par de coordenadas de uma posição no 'Mapa'.
-type Coordenadas = (Int, Int)
+type Coordenadas = (Float,Float)
 
 -- | O Jogador define o personagem controlado no 'Jogo'.
 newtype Jogador =
