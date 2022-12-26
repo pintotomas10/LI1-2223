@@ -43,10 +43,23 @@ drawWorldGloss (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) _ image) = Translate x
 handleEventGloss :: Event -> World -> World
 handleEventGloss (EventKey (SpecialKey KeyUp) Down _ _) (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image)=  (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUp) image)
 handleEventGloss (EventKey (SpecialKey KeyUp) Up _ _) (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image)=  (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
+
+handleEventGloss (EventKey (SpecialKey KeyDown) Down _ _) (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image)=  (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyDown) image)
+handleEventGloss (EventKey (SpecialKey KeyDown) Up _ _) (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image)=  (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
+
+handleEventGloss (EventKey (SpecialKey KeyRight) Down _ _) (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image)=  (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyRight) image)
+handleEventGloss (EventKey (SpecialKey KeyRight) Up _ _) (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image)=  (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
+
+handleEventGloss (EventKey (SpecialKey KeyLeft) Down _ _) (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image)=  (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyLeft) image)
+handleEventGloss (EventKey (SpecialKey KeyLeft) Up _ _) (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image)=  (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
+
 handleEventGloss event jogo = jogo
 
 stepGloss :: Float -> World -> World
 stepGloss t (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUp) image) = (Pos (Jogo (Jogador (x,y+1)) (Mapa l lista)) (SpecialKey KeyUp) image)
+stepGloss t (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyDown) image) = (Pos (Jogo (Jogador (x,y-1)) (Mapa l lista)) (SpecialKey KeyDown) image)
+stepGloss t (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyRight) image) = (Pos (Jogo (Jogador (x+1,y)) (Mapa l lista)) (SpecialKey KeyRight) image)
+stepGloss t (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyLeft) image) = (Pos (Jogo (Jogador (x-1,y)) (Mapa l lista)) (SpecialKey KeyLeft) image)
 stepGloss t world = world
 
 
