@@ -38,7 +38,7 @@ Mapa 5 [(Rio 1,[Tronco,Tronco,Nenhum,Nenhum,Tronco]),(Relva,[Arvore,Arvore,Arvor
 
 -}
 estendeMapa :: Mapa -> Int -> Mapa
-estendeMapa (Mapa l ((t,o):r)) a = Mapa l ((x,y):(t,o):r)
+estendeMapa (Mapa l ((t,o):r)) a = Mapa l (init ((x,y):(t,o):r))
     where
         x = randVelocidade (randTerreno (proximosTerrenosValidos (Mapa l (reverse ((t,o):r)))) [] a) a
         y = proximosObstaculos l (randTerreno (proximosTerrenosValidos (Mapa l (reverse ((t,o):r)))) [] a) a []
