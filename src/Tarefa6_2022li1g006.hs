@@ -10,6 +10,7 @@ module Main where
 
 import LI12223
 import Tarefa2_2022li1g006
+import Tarefa3_2022li1g006
 
 import Graphics.Gloss
 import Graphics.Gloss.Interface.Pure.Game
@@ -30,8 +31,8 @@ main = do
     galinha <- loadBMP "galinha.bmp"
     play win                                                                                                                             -- janela/fullscreen
          white                                                                                                                           -- cor de fundo
-         30                                                                                                                              -- frame rate
-         (Pos (0,20) (Jogo (Jogador (0,-400)) (Mapa 5 [(Relva,[Nenhum,Nenhum,Nenhum,Arvore,Nenhum]),
+         3                                                                                                                              -- frame rate
+         (Pos (0,20) (Jogo (Jogador (0,0)) (Mapa 5 [(Relva,[Nenhum,Nenhum,Nenhum,Arvore,Nenhum]),
                                                        (Estrada 1,[Nenhum,Nenhum,Carro,Carro,Nenhum]),
                                                        (Relva,[Nenhum,Arvore,Nenhum,Nenhum,Arvore]),
                                                        (Rio 1,[Tronco,Tronco,Nenhum,Tronco,Nenhum]),
@@ -44,6 +45,15 @@ main = do
 data Pos = Pos (Int,Int) Jogo Key Picture
 type World = Pos
 
+arvore2 :: Picture 
+arvore2 = Color chartreuse (circleSolid 100)
+
+carro2 :: Picture
+carro2 = Color yellow (rectangleSolid 150 100)
+
+tronco2 :: Picture
+tronco2 = Color orange (rectangleSolid 150 100)
+
 relva2 :: Picture
 relva2 =  Color green (rectangleSolid 1000 200)
 
@@ -54,29 +64,50 @@ estrada2 :: Picture
 estrada2 = Color black (rectangleSolid 1000 200)
 
 drawWorldGloss :: World -> Picture
-drawWorldGloss (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l list)) _ image) = Pictures [Pictures (oQueE list 0), Translate x y $ scale 0.18 0.18 image]
+drawWorldGloss (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l list)) _ image) = Pictures [Pictures (oQueE list 0), Pictures (qualObstaculo list 0), Translate x y $ scale 0.18 0.18 image]
 
 oQueE :: [(Terreno,[Obstaculo])] -> Int -> [Picture]
-oQueE ((Relva,(h:hs)):r) a | a == 4 = [Translate (0) (400) $ relva2]
-                           | a == 3 = [Translate (0) (200) $ relva2] ++ oQueE r (a+1)
+oQueE ((Relva,(h:hs)):r) a | a == 4 = [Translate (0) (-400) $ relva2]
+                           | a == 3 = [Translate (0) (-200) $ relva2] ++ oQueE r (a+1)
                            | a == 2 = [Translate (0) (0) $ relva2] ++ oQueE r (a+1)
-                           | a == 1 = [Translate (0) (-200) $ relva2] ++ oQueE r (a+1)
-                           | a == 0 = [Translate (0) (-400) $ relva2] ++ oQueE r (a+1)
-oQueE (((Rio v),(h:hs)):r) a | a == 4 = [Translate (0) (400) $ rio2]
-                             | a == 3 = [Translate (0) (200) $ rio2] ++ oQueE r (a+1)
+                           | a == 1 = [Translate (0) (200) $ relva2] ++ oQueE r (a+1)
+                           | a == 0 = [Translate (0) (400) $ relva2] ++ oQueE r (a+1)
+oQueE (((Rio v),(h:hs)):r) a | a == 4 = [Translate (0) (-400) $ rio2]
+                             | a == 3 = [Translate (0) (-200) $ rio2] ++ oQueE r (a+1)
                              | a == 2 = [Translate (0) (0) $ rio2] ++ oQueE r (a+1)
-                             | a == 1 = [Translate (0) (-200) $ rio2] ++ oQueE r (a+1)
-                             | a == 0 = [Translate (0) (-400) $ rio2] ++ oQueE r (a+1)
-oQueE (((Estrada v),(h:hs)):r) a | a == 4 = [Translate (0) (400) $ estrada2] 
-                                 | a == 3 = [Translate (0) (200) $ estrada2] ++ oQueE r (a+1)
+                             | a == 1 = [Translate (0) (200) $ rio2] ++ oQueE r (a+1)
+                             | a == 0 = [Translate (0) (400) $ rio2] ++ oQueE r (a+1)
+oQueE (((Estrada v),(h:hs)):r) a | a == 4 = [Translate (0) (-400) $ estrada2] 
+                                 | a == 3 = [Translate (0) (-200) $ estrada2] ++ oQueE r (a+1)
                                  | a == 2 = [Translate (0) (0) $ estrada2] ++ oQueE r (a+1)
-                                 | a == 1 = [Translate (0) (-200) $ estrada2] ++ oQueE r (a+1)
-                                 | a == 0 = [Translate (0) (-400) $ estrada2] ++ oQueE r (a+1)
+                                 | a == 1 = [Translate (0) (200) $ estrada2] ++ oQueE r (a+1)
+                                 | a == 0 = [Translate (0) (400) $ estrada2] ++ oQueE r (a+1)
 
+qualObstaculo :: [(Terreno,[Obstaculo])] -> Int -> [Picture]
+qualObstaculo ((_,obs):r) a | a == 4 = (auxQualObstaculo obs (-400) 0)
+                            | a == 3 = (auxQualObstaculo obs (-200) 0) ++ qualObstaculo r (a+1)
+                            | a == 2 = (auxQualObstaculo obs 0 0) ++ qualObstaculo r (a+1)
+                            | a == 1 = (auxQualObstaculo obs (200) 0) ++ qualObstaculo r (a+1)
+                            | a == 0 = (auxQualObstaculo obs (400) 0) ++ qualObstaculo r (a+1)
+
+auxQualObstaculo :: [Obstaculo] -> Float -> Int -> [Picture]
+auxQualObstaculo (Nenhum:xs) y a | a == 4 = []
+                                 | otherwise = auxQualObstaculo xs y (a+1)
+auxQualObstaculo (x:xs) y a | a == 4 = [Translate (400) y $ (auxObst x)]
+                            | a == 3 = [Translate (200) y $ (auxObst x)] ++ auxQualObstaculo xs y (a+1)
+                            | a == 2 = [Translate 0 y $ (auxObst x)] ++ auxQualObstaculo xs y (a+1)
+                            | a == 1 = [Translate (-200) y $ (auxObst x)] ++ auxQualObstaculo xs y (a+1)
+                            | a == 0 = [Translate (-400) y $ (auxObst x)] ++ auxQualObstaculo xs y (a+1)
+
+auxObst :: Obstaculo -> Picture
+auxObst Arvore = arvore2
+auxObst Carro = carro2
+auxObst Tronco = tronco2
 
 handleEventGloss :: Event -> World -> World
-handleEventGloss (EventKey (SpecialKey KeyUp) Down _ _) (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = if y < 400 then (Pos (a,b) (Jogo (Jogador (x,y+200)) (estendeMapa (Mapa l lista) (drawInt a b))) (SpecialKey KeyUp) image)
-                                                                                                                    else (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
+handleEventGloss (EventKey (SpecialKey KeyUp) Down _ _) (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) k image) | y < 0 = (Pos (a,b) (Jogo (Jogador (x,y+200)) (Mapa l lista)) (SpecialKey KeyUp) image)
+                                                                                                                  | y == 0 = (Pos (a,b) (Jogo (Jogador (x,y)) (estendeMapa (Mapa l lista) 210)) (SpecialKey KeyUp) image)
+                                                                                                                  | otherwise = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
 handleEventGloss (EventKey (SpecialKey KeyUp) Up _ _) (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
 
 handleEventGloss (EventKey (SpecialKey KeyDown) Down _ _) (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = if y > -380 then (Pos (a,b) (Jogo (Jogador (x,y-200)) (Mapa l lista)) (SpecialKey KeyDown) image)
@@ -93,6 +124,8 @@ handleEventGloss (EventKey (SpecialKey KeyLeft) Up _ _) (Pos (a,b) (Jogo (Jogado
 
 handleEventGloss event jogo = jogo
 
+-- (estendeMapa (Mapa l lista) 20)
+
 --handleEventGloss (EventKey (SpecialKey KeySpace) Down _ _) _ = exitGame
 
 --sairDoJogo :: World -> IO a
@@ -102,10 +135,11 @@ handleEventGloss event jogo = jogo
 --exitGame = exitSuccess
 
 stepGloss :: Float -> World -> World
-stepGloss t (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUp) image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUp) image)
-stepGloss t (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyDown) image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyDown) image)
-stepGloss t (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyRight) image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyRight) image)
-stepGloss t (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyLeft) image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyLeft) image)
+stepGloss t (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUp) image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l (andarJogoLista lista))) (SpecialKey KeyUp) image)
+stepGloss t (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyDown) image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l (andarJogoLista lista))) (SpecialKey KeyDown) image)
+stepGloss t (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyRight) image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l (andarJogoLista lista))) (SpecialKey KeyRight) image)
+stepGloss t (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyLeft) image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l (andarJogoLista lista))) (SpecialKey KeyLeft) image)
+stepGloss t (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l (andarJogoLista lista))) (SpecialKey KeyUnknown) image)
 stepGloss t world = world
 
 converterCordenadaGloss :: Float -> Float
@@ -115,5 +149,5 @@ converterCordenadaGloss 0 = 2
 converterCordenadaGloss 200 = 3
 converterCordenadaGloss 400 = 4
 
-drawInt :: Int -> Int -> Int
-drawInt x y = fst (randomR (x,y) newStdGen)
+--drawInt :: Int -> Int -> Int
+--drawInt x y = fst (randomR (x,y) newStdGen)
