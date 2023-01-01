@@ -45,7 +45,7 @@ auxAgua :: Jogo -> Bool
 auxAgua (Jogo (Jogador c) m) = converteCordenadas c m == Nenhum && aux c m
   where
     aux :: Coordenadas -> Mapa -> Bool
-    aux (x,y) (Mapa _ l) = auxTerreno (posicaoLista2 y l)
+    aux (x,y) (Mapa _ l) = auxTerreno (posicaoLista2 y (reverse l))
       where
         auxTerreno :: (Terreno,[Obstaculo]) -> Bool
         auxTerreno (Rio _,_) = True

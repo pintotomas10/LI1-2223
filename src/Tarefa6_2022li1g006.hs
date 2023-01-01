@@ -11,11 +11,13 @@ module Main where
 import LI12223
 import Tarefa2_2022li1g006
 import Tarefa3_2022li1g006
+import Tarefa4_2022li1g006
 
 import Graphics.Gloss
 import Graphics.Gloss.Interface.Pure.Game
 import System.Exit
 import System.Random
+import System.IO.Unsafe
 
 win = InWindow "Jogo" (1000,1000)(0,0)
 
@@ -31,18 +33,19 @@ main = do
     galinha <- loadBMP "galinha.bmp"
     play win                                                                                                                             -- janela/fullscreen
          white                                                                                                                           -- cor de fundo
-         3                                                                                                                              -- frame rate
-         (Pos (0,20) (Jogo (Jogador (0,0)) (Mapa 5 [(Relva,[Nenhum,Nenhum,Nenhum,Arvore,Nenhum]),
-                                                       (Estrada 1,[Nenhum,Nenhum,Carro,Carro,Nenhum]),
-                                                       (Relva,[Nenhum,Arvore,Nenhum,Nenhum,Arvore]),
-                                                       (Rio 1,[Tronco,Tronco,Nenhum,Tronco,Nenhum]),
-                                                       (Relva,[Nenhum,Arvore,Nenhum,Arvore,Nenhum])])) (SpecialKey KeyUnknown) galinha)  -- estado inicial
+         1                                                                                                                              -- frame rate
+         (Pos (Jogo (Jogador (0,0)) (Mapa 5 [(Relva,[Nenhum,Nenhum,Nenhum,Arvore,Nenhum]),
+                                             (Estrada 1,[Nenhum,Nenhum,Carro,Carro,Nenhum]),
+                                             (Relva,[Nenhum,Arvore,Nenhum,Nenhum,Arvore]),
+                                             (Rio 1,[Tronco,Tronco,Nenhum,Tronco,Nenhum]),
+                                             (Relva,[Nenhum,Arvore,Nenhum,Arvore,Nenhum])])) (SpecialKey KeyUnknown) galinha)            -- estado inicial
          drawWorldGloss                                                                                                                  -- desenha estado
          handleEventGloss                                                                                                                -- atualiza estao consoante evento
          stepGloss                                                                                                                       -- atualiza estado (tendo em conta o tempo que passou)
 
+
 -- Estado Gloss 
-data Pos = Pos (Int,Int) Jogo Key Picture
+data Pos = Pos Jogo Key Picture
 type World = Pos
 
 arvore2 :: Picture 
@@ -64,7 +67,7 @@ estrada2 :: Picture
 estrada2 = Color black (rectangleSolid 1000 200)
 
 drawWorldGloss :: World -> Picture
-drawWorldGloss (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l list)) _ image) = Pictures [Pictures (oQueE list 0), Pictures (qualObstaculo list 0), Translate x y $ scale 0.18 0.18 image]
+drawWorldGloss (Pos (Jogo (Jogador (x,y)) (Mapa l list)) _ image) = Pictures [Pictures (oQueE list 0), Pictures (qualObstaculo list 0), Translate x y $ scale 0.18 0.18 image]
 
 oQueE :: [(Terreno,[Obstaculo])] -> Int -> [Picture]
 oQueE ((Relva,(h:hs)):r) a | a == 4 = [Translate (0) (-400) $ relva2]
@@ -104,43 +107,43 @@ auxObst Arvore = arvore2
 auxObst Carro = carro2
 auxObst Tronco = tronco2
 
+
 handleEventGloss :: Event -> World -> World
-handleEventGloss (EventKey (SpecialKey KeyUp) Down _ _) (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) k image) | y < 0 = (Pos (a,b) (Jogo (Jogador (x,y+200)) (Mapa l lista)) (SpecialKey KeyUp) image)
-                                                                                                                  | y == 0 = (Pos (a,b) (Jogo (Jogador (x,y)) (estendeMapa (Mapa l lista) 210)) (SpecialKey KeyUp) image)
-                                                                                                                  | otherwise = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
-handleEventGloss (EventKey (SpecialKey KeyUp) Up _ _) (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
+handleEventGloss (EventKey (SpecialKey KeyUp) Down _ _) (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image) | y < 0 = (Pos (Jogo (Jogador (x,y+200)) (Mapa l lista)) (SpecialKey KeyUp) image)
+                                                                                                            | y == 0 = (Pos (Jogo (Jogador (x,y)) (estendeMapa (Mapa l lista) (drawInt 1 100))) (SpecialKey KeyUp) image)
+                                                                                                            | otherwise = (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
+handleEventGloss (EventKey (SpecialKey KeyUp) Up _ _) (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
 
-handleEventGloss (EventKey (SpecialKey KeyDown) Down _ _) (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = if y > -380 then (Pos (a,b) (Jogo (Jogador (x,y-200)) (Mapa l lista)) (SpecialKey KeyDown) image)
-                                                                                                                      else (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
-handleEventGloss (EventKey (SpecialKey KeyDown) Up _ _) (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
+handleEventGloss (EventKey (SpecialKey KeyDown) Down _ _) (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = if y > -380 then (Pos (Jogo (Jogador (x,y-200)) (Mapa l lista)) (SpecialKey KeyDown) image)
+                                                                                                                else (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
+handleEventGloss (EventKey (SpecialKey KeyDown) Up _ _) (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
 
-handleEventGloss (EventKey (SpecialKey KeyRight) Down _ _) (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = if x < 400 then (Pos (a,b) (Jogo (Jogador (x+200,y)) (Mapa l lista)) (SpecialKey KeyRight) image)
-                                                                                                                       else (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
-handleEventGloss (EventKey (SpecialKey KeyRight) Up _ _) (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
+handleEventGloss (EventKey (SpecialKey KeyRight) Down _ _) (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = if x < 400 then (Pos (Jogo (Jogador (x+200,y)) (Mapa l lista)) (SpecialKey KeyRight) image)
+                                                                                                                 else (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
+handleEventGloss (EventKey (SpecialKey KeyRight) Up _ _) (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
 
-handleEventGloss (EventKey (SpecialKey KeyLeft) Down _ _) (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = if x > -400 then (Pos (a,b) (Jogo (Jogador (x-200,y)) (Mapa l lista)) (SpecialKey KeyLeft) image)
-                                                                                                                      else (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
-handleEventGloss (EventKey (SpecialKey KeyLeft) Up _ _) (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
+handleEventGloss (EventKey (SpecialKey KeyLeft) Down _ _) (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = if x > -400 then (Pos (Jogo (Jogador (x-200,y)) (Mapa l lista)) (SpecialKey KeyLeft) image)
+                                                                                                                else (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
+handleEventGloss (EventKey (SpecialKey KeyLeft) Up _ _) (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image) = (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image)
+
+--handleEventGloss event (Pos (Jogo (Jogador (x,y)) mapa) k image) | jogoTerminou (Jogo (Jogador (converterCordenadaGloss x,converterCordenadaGloss y)) mapa) = error "Perdeu"
 
 handleEventGloss event jogo = jogo
 
--- (estendeMapa (Mapa l lista) 20)
-
---handleEventGloss (EventKey (SpecialKey KeySpace) Down _ _) _ = exitGame
-
---sairDoJogo :: World -> IO a
---sairDoJogo (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) k image) | y > 0 = exitGame
-
---exitGame :: IO a
---exitGame = exitSuccess
 
 stepGloss :: Float -> World -> World
-stepGloss t (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUp) image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l (andarJogoLista lista))) (SpecialKey KeyUp) image)
-stepGloss t (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyDown) image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l (andarJogoLista lista))) (SpecialKey KeyDown) image)
-stepGloss t (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyRight) image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l (andarJogoLista lista))) (SpecialKey KeyRight) image)
-stepGloss t (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyLeft) image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l (andarJogoLista lista))) (SpecialKey KeyLeft) image)
-stepGloss t (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image) = (Pos (a,b) (Jogo (Jogador (x,y)) (Mapa l (andarJogoLista lista))) (SpecialKey KeyUnknown) image)
+stepGloss t (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUp) image) | jogoTerminou (Jogo (Jogador (converterCordenadaGloss x,converterCordenadaGloss y)) (Mapa l (lista))) = error "Perdeu"
+                                                                                 | otherwise = (Pos (Jogo (Jogador (x,y)) (Mapa l (andarJogoLista lista))) (SpecialKey KeyUp) image)
+stepGloss t (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyDown) image) | jogoTerminou (Jogo (Jogador (converterCordenadaGloss x,converterCordenadaGloss y)) (Mapa l (lista))) = error "Perdeu"
+                                                                                   | otherwise = (Pos (Jogo (Jogador (x,y)) (Mapa l (andarJogoLista lista))) (SpecialKey KeyDown) image)
+stepGloss t (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyRight) image) | jogoTerminou (Jogo (Jogador (converterCordenadaGloss x,converterCordenadaGloss y)) (Mapa l (lista))) = error "Perdeu" 
+                                                                                    | otherwise = (Pos (Jogo (Jogador (x,y)) (Mapa l (andarJogoLista lista))) (SpecialKey KeyRight) image)
+stepGloss t (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyLeft) image) | jogoTerminou (Jogo (Jogador (converterCordenadaGloss x,converterCordenadaGloss y)) (Mapa l (lista))) = error "Perdeu" 
+                                                                                   | otherwise = (Pos (Jogo (Jogador (x,y)) (Mapa l (andarJogoLista lista))) (SpecialKey KeyLeft) image)
+stepGloss t (Pos (Jogo (Jogador (x,y)) (Mapa l lista)) (SpecialKey KeyUnknown) image) | jogoTerminou (Jogo (Jogador (converterCordenadaGloss x,converterCordenadaGloss y)) (Mapa l (lista))) = error "Perdeu"
+                                                                                      | otherwise = (Pos (Jogo (Jogador (x,y)) (Mapa l (andarJogoLista lista))) (SpecialKey KeyUnknown) image)
 stepGloss t world = world
+
 
 converterCordenadaGloss :: Float -> Float
 converterCordenadaGloss (-400) = 0
@@ -149,5 +152,13 @@ converterCordenadaGloss 0 = 2
 converterCordenadaGloss 200 = 3
 converterCordenadaGloss 400 = 4
 
---drawInt :: Int -> Int -> Int
---drawInt x y = fst (randomR (x,y) newStdGen)
+pickRandom :: Int -> Int -> IO Int
+pickRandom x y = do
+  gen <- newStdGen
+  let (result, _) = randomR (x, y) gen
+  return result
+
+drawInt :: Int -> Int -> Int
+drawInt x y = num
+  where
+    num = unsafePerformIO (pickRandom x y)
