@@ -33,7 +33,7 @@ main = do
     galinha <- loadBMP "galinha.bmp"
     play win                                                                                                                             -- janela/fullscreen
          white                                                                                                                           -- cor de fundo
-         1                                                                                                                              -- frame rate
+         2                                                                                                                              -- frame rate
          (Pos (Jogo (Jogador (0,0)) (Mapa 5 [(Relva,[Nenhum,Nenhum,Nenhum,Arvore,Nenhum]),
                                              (Estrada 1,[Nenhum,Nenhum,Carro,Carro,Nenhum]),
                                              (Relva,[Nenhum,Arvore,Nenhum,Nenhum,Arvore]),
